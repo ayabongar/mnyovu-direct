@@ -5,8 +5,10 @@
 - Reject empty baskets, unavailable products, inactive products, zero/negative quantities, and quantities above configured limits.
 - Recalculate prices, delivery fee, subtotal, and total on the server from current menu data.
 - Confirm delivery orders fail outside the configured Johannesburg Central boundary and collection orders do not require a rider.
+- Confirm collection orders follow `READY_FOR_COLLECTION` → `COMPLETED` and never create an assignment.
 - Confirm order items retain product name and price snapshots after a menu edit.
 - Submit the same idempotency key twice and verify only one order is created.
+- Confirm the server procedure refuses to persist until the transaction-backed adapter is wired, rather than treating browser localStorage as authoritative.
 
 ## Payment states
 
@@ -22,6 +24,7 @@
 - Kitchen staff can process orders but cannot change high-risk financial settings unless granted.
 - Riders see only their active assigned jobs and cannot browse the whole order board.
 - Unassigned riders cannot mutate another rider's delivery.
+- Confirm the database unique constraint/transactional check prevents two assignment rows for one order.
 - Admin, payment override, cancellation, and reassignment actions create audit events.
 
 ## State transitions
@@ -32,6 +35,7 @@
 - READY delivery → ASSIGNED; collection → READY_FOR_COLLECTION.
 - ASSIGNED → COLLECTED → DELIVERED or DELIVERY_FAILED with reason.
 - Reject invalid jumps such as NEW → DELIVERED.
+- Reject NEW orders with a missing rejection reason and require reasons for delivery failures/cancellations.
 
 ## Responsive and accessibility checks
 

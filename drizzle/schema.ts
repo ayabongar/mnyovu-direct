@@ -117,7 +117,8 @@ export const riders = mysqlTable("riders", {
 
 export const deliveryAssignments = mysqlTable("delivery_assignments", {
   id: int("id").autoincrement().primaryKey(),
-  orderId: int("orderId").notNull(),
+  // One current assignment row per order; reassignment updates this row in a transaction.
+  orderId: int("orderId").notNull().unique(),
   riderId: int("riderId").notNull(),
   assignedBy: int("assignedBy").notNull(),
   assignedAt: timestamp("assignedAt").defaultNow().notNull(),

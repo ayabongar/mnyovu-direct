@@ -6,12 +6,14 @@ A polished, responsive proposal prototype for Mnyovu's Kitchen. It demonstrates 
 
 ## What is included
 
-- Customer flow: menu → basket → delivery/collection checkout → simulated payment → demo confirmation → status tracking.
-- Kitchen flow: new order → accept → preparing → ready → assign Rider 1 or Rider 2 → daily summary.
-- Rider flow: assigned job → directions → collected → delivered.
+- Customer flow: menu → basket → delivery/collection checkout → simulated payment → demo confirmation → status tracking. Delivery outside the sample Johannesburg Central area is blocked with a one-click Collection fallback.
+- Kitchen flow: new order → accept/reject with reason → preparing → ready → collection completion or assign Rider 1/Rider 2 → daily summary. EFT and cash have explicit verification actions, and accepting-orders/menu availability controls are shared across views.
+- Rider flow: assigned job → directions → collected → delivered, with strict Rider 1/Rider 2 demo isolation.
 - Editable theme tokens in `client/src/index.css`.
 - Portable database schema proposal in `drizzle/schema.ts` and migration draft in `drizzle/0001_mnyovu_direct.sql`.
 - Owner questions in `docs/owner-confirmation.md` and a production-oriented test plan in `docs/test-plan.md`.
+- `server/orderValidation.ts` and `server/routers.ts` contain server-side validation and deliberately non-persisting tRPC procedure skeletons. They document the transaction boundary without pretending the local demo state is secure.
+- `docs/database-dialect.md` records the current MySQL/Drizzle decision and the conversion boundary if Supabase/PostgreSQL is selected.
 
 ## Local setup
 
@@ -22,7 +24,7 @@ pnpm install
 pnpm dev
 ```
 
-The managed starter uses port 3000 by default. The demo experience itself runs from in-memory state so it is safe to show without production credentials.
+The managed starter uses port 3000 by default. The demo experience persists its fictional state in browser `localStorage` and synchronizes across tabs so it is safe to show without production credentials; this is not an authorization or persistence layer.
 
 Useful commands:
 
@@ -55,4 +57,4 @@ Keep the source in GitHub. A reviewed production MVP could use Cloudflare Pages 
 
 ## Known limitations in this proposal
 
-The current prototype intentionally uses local demo state. It does not implement real authentication, production database writes, provider webhooks, live SMS/WhatsApp notifications, precise service-area geometry, real delivery fees/ETAs, or account-based customer history. Those require Mnyovu's written approval and the open business decisions in `docs/owner-confirmation.md`.
+The current prototype intentionally uses local demo state. It does not implement real authentication, production database writes, provider webhooks, live SMS/WhatsApp notifications, precise service-area geometry, real delivery fees/ETAs, or account-based customer history. The tRPC procedures stop before writes until a transaction-backed adapter is implemented. Those items require Mnyovu's written approval and the open business decisions in `docs/owner-confirmation.md`.

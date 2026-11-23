@@ -7,6 +7,9 @@
 - Customer can select delivery or collection.
 - Delivery checkout collects fictional name, mobile, address, area/suburb, landmark, and optional instructions.
 - Demo checkout shows a simulated payment choice and generates a unique-looking demo reference.
+- Collection orders move through `READY_FOR_COLLECTION` and then `COMPLETED` without rider assignment.
+- Delivery checkout blocks `Outside sample area` and offers a one-click switch to Collection.
+- Demo state persists across refreshes and synchronizes across open tabs using localStorage/storage events.
 - Customer can open a secure-looking demo status page and see the order move through fulfilment states.
 - All prototype orders, payments, menu items, customer details, and totals are visibly marked DEMO / SIMULATED.
 
@@ -15,12 +18,14 @@
 - Kitchen view shows New, Accepted, Preparing, Ready, Assigned, and completed/exception states.
 - Kitchen staff can accept the demo order and move it through valid preparation states.
 - Kitchen can assign a Ready delivery order to Rider 1 or Rider 2.
+- Kitchen can reject a NEW order with a required reason, verify cleared EFT, mark cash received, pause accepting orders, and toggle sample menu availability.
 - Kitchen view shows payment state separately from fulfilment state and surfaces the simulated nature of payment.
 - Dashboard shows basic daily order, value, status, and payment summary for the demo order.
 
 ## 3. Rider workflow
 
 - Rider view shows only the demo job assigned to the selected rider.
+- Rider 1/Rider 2 switching does not expose the other rider's job.
 - Rider can see fulfilment details, tap-to-call, and open external Google Maps directions.
 - Rider can update the job from Assigned to Collected to Delivered.
 - Delivery-failed is represented as a reasoned exception path in the prototype copy and documented for production enforcement.
@@ -38,4 +43,5 @@
 - Migration proposal and demo seed notes are checked in.
 - README documents local setup, environment variables, deployment posture, security boundaries, and known limitations.
 - Test plan covers order validation, duplicate submissions, permissions, payment state rules, transitions, audit trail, and mobile responsiveness.
+- Production guardrails include server-side validation/tRPC skeletons and a unique database assignment constraint; persistence transactions remain an open implementation item.
 - Owner confirmation list calls out menu, hours, delivery boundary, fees, gateway, EFT process, POPIA roles, support ownership, and logo/brand approval.
