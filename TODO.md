@@ -45,3 +45,11 @@
 - Test plan covers order validation, duplicate submissions, permissions, payment state rules, transitions, audit trail, and mobile responsiveness.
 - Production guardrails include server-side validation/tRPC skeletons and a unique database assignment constraint; persistence transactions remain an open implementation item.
 - Owner confirmation list calls out menu, hours, delivery boundary, fees, gateway, EFT process, POPIA roles, support ownership, and logo/brand approval.
+
+## 6. WhatsApp channel (demo complete; production not enabled)
+
+- Standalone owner walkthrough at `/whatsapp-demo.html` guides a fictional WhatsApp-style order into the shared kitchen queue.
+- WhatsApp tickets carry a visible channel label and share the same local demo state as the website flow on the same hosted origin.
+- The walkthrough includes local simulated customer updates, collection/delivery paths, rider isolation, reset, and owner-entered click-to-chat test-draft setup.
+- The optional Cloud API adapter is tested but not mounted; no Meta app, business number, webhook, API key, automatic outbound message, or production persistence is configured.
+- Production onboarding still requires the documented server-side order service, signed webhook validation, deduplication, transactional creation, outbox/retries, approved templates/opt-in, authentication, POPIA/privacy controls, and owner-controlled credentials.

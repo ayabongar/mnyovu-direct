@@ -1,0 +1,20 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const html=fs.readFileSync(require('path').join(__dirname,'../client/public/whatsapp-demo.html'),'utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const elements={nav:{},main:{},chatBody:{scrollHeight:100}};
+const localStorage={data:{},getItem(k){return this.data[k]||null},setItem(k,v){this.data[k]=v}};
+let urlOpened='';
+const window={addEventListener(){},scrollTo(){},open(url){urlOpened=url}};
+const ctx=vm.createContext({document:{getElementById:k=>elements[k]},localStorage,window,crypto,confirm:()=>true,prompt:()=> 'Test reason',console});
+const call=s=>vm.runInContext(s,ctx);call(script);
+const st=()=>JSON.parse(localStorage.getItem('mnyovu-demo-state'));
+const eq=(x,y)=>assert.equal(x,y);
+call("go('wa'); chatStart(); adjust('wa','beef-pot',1); adjust('wa','sweet-cup',1); chatDetails(); chatReview(); create('wa')");eq(st().order.total,162);eq(st().order.channel,'whatsapp');eq(st().order.status,'NEW');
+call("create('wa')");eq(st().order.status,'NEW');assert.ok(elements.main.innerHTML.includes('already an active sample order'));
+call("go('kitchen'); transition('ACCEPTED'); transition('PREPARING'); transition('READY'); assign('Rider 2'); go('rider')");assert.ok(elements.main.innerHTML.includes('No job assigned to Rider 1'));call("selectedRider='Rider 2';render()");assert.ok(elements.main.innerHTML.includes('Mark collected'));call("transition('COLLECTED'); transition('DELIVERED')");eq(st().order.status,'COLLECTED');call("verify(); transition('DELIVERED');go('wa')");eq(st().order.status,'DELIVERED');assert.ok(elements.main.innerHTML.includes('Your order has been delivered.'));eq(st().chatHistory.length,7);
+call("resetDemo();go('web');adjust('web','chicken-tray',1);setDraft('area','Outside sample area');create('web')");eq(st().order,null);assert.ok(elements.main.innerHTML.includes('Outside the sample delivery area'));call("setDraft('fulfilment','collection');setDraft('paymentMethod','eft');create('web')");eq(st().order.total,88);eq(st().order.channel,'website');call("go('kitchen');transition('ACCEPTED');transition('PREPARING');transition('READY');transition('READY_FOR_COLLECTION');transition('COMPLETED')");eq(st().order.status,'READY_FOR_COLLECTION');call("verify();transition('COMPLETED')");eq(st().order.status,'COMPLETED');
+call("resetDemo();go('wa');chatStart();adjust('wa','beef-pot',1);chatDetails();chatReview();go('kitchen');availability('beef-pot');go('wa');create('wa')");eq(st().order,null);assert.ok(elements.main.innerHTML.includes('unavailable'));call("go('kitchen');availability('beef-pot');toggleOpen();go('wa');create('wa')");eq(st().order,null);assert.ok(elements.main.innerHTML.includes('paused'));
+call("go('setup');setNumber('071 555 0100');openWA()");assert.ok(urlOpened.startsWith('https://wa.me/27715550100?text='));
+assert.equal(call("normalizeNumber('+27 71 555 0100')"),'27715550100');assert.equal(call("normalizeNumber('hello')"),'');
+for(const p of ['overview','web','wa','kitchen','rider','track','setup']){call("go('"+p+"')");assert.ok(elements.main.innerHTML.includes('<h1>'))}
+console.log('PASS: JS parses and renders all views; WhatsApp delivery, cash gate, duplicate guard, rider selection, status messages, collection, EFT gate, out-of-area guard, item availability, pause, number normalization and test-draft URL.');

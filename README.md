@@ -33,6 +33,8 @@ pnpm check       # TypeScript diagnostics
 pnpm test        # Vitest suite from the starter and future app tests
 pnpm build       # Vite frontend + bundled Express server
 pnpm db:migrate  # Apply checked-in migrations when DATABASE_URL is configured
+node --test tests/whatsapp-cloud-api.test.mjs
+node tests/whatsapp-demo.test.cjs
 ```
 
 ## Environment variables
@@ -58,3 +60,11 @@ Keep the source in GitHub. A reviewed production MVP could use Cloudflare Pages 
 ## Known limitations in this proposal
 
 The current prototype intentionally uses local demo state. It does not implement real authentication, production database writes, provider webhooks, live SMS/WhatsApp notifications, precise service-area geometry, real delivery fees/ETAs, or account-based customer history. The tRPC procedures stop before writes until a transaction-backed adapter is implemented. Those items require Mnyovu's written approval and the open business decisions in `docs/owner-confirmation.md`.
+
+## WhatsApp owner walkthrough (added to the handoff)
+
+Open `client/public/whatsapp-demo.html` directly in a browser (no installation), or choose **WhatsApp ordering** from the original client. It is a complete, local scripted demonstration showing the WhatsApp order intake, one common kitchen ticket, rider assignment, simulated outbound updates and order tracking. The standalone demo uses the same sample order format and localStorage key as the original UI; use the standalone walkthrough for the full simulated message history.
+
+A configurable click-to-chat setup opens a genuine WhatsApp **test draft** for a number approved by Mnyovu. No business number, Meta credentials, live webhook, order database or live provider notifications are configured. See [WhatsApp integration handoff](docs/whatsapp-integration.md) for the production architecture and acceptance plan.
+
+The owner walkthrough is also listed in `client/public/manus-routes.json`; the managed preview should be checked at `/api/health`, `/manus-routes.json`, `/`, `/status`, `/kitchen`, `/rider`, and `/whatsapp-demo.html` after a runtime restart.

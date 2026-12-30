@@ -431,3 +431,8 @@ h1 em, h2 em { color: var(--ember); font-style: italic; }
   .rider-bottom { align-items: start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+.whatsapp-cta { background: #17694e; box-shadow: none; }
+.whatsapp-cta:hover { background: #12573f; }
+.top-nav .whatsapp-nav { color: #17694e; }
+@media(max-width: 420px){.site-header .logo-lockup{gap:5px}.logo-lockup strong{font-size:18px}.mobile-role-nav a{padding:6px 5px;font-size:8px}}

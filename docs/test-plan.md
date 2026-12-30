@@ -43,3 +43,21 @@
 - Confirm keyboard access to tabs, basket quantity controls, radio groups, form fields, and action buttons.
 - Confirm labels, helper/error text, focus styles, contrast, and reduced-motion behavior.
 - Confirm loading, empty, unavailable, failure, and success states are understandable without color alone.
+
+## WhatsApp owner walkthrough and shared state
+
+- Open `/whatsapp-demo.html` without credentials and confirm the demo is explicitly labelled fictional/local/simulated.
+- Start a guided WhatsApp-style conversation, choose sample items, choose delivery or collection, and confirm exactly one ticket with `channel: whatsapp` is created.
+- Confirm the WhatsApp ticket appears in the kitchen queue with its channel label and can follow the same accept → prepare → ready → rider/collection path as a website ticket.
+- Confirm website and WhatsApp demo views share the `mnyovu-demo-state` localStorage key on the same origin, while reset clears the sample ticket and chat.
+- Confirm delivery, collection, payment-gate, rejection-reason, rider-isolation, accepting-orders, menu-availability, duplicate-guard, and out-of-area checks remain enforced in the walkthrough.
+- Confirm the integration setup creates only an owner-entered `wa.me` test draft and does not claim to send, receive, or persist live WhatsApp messages.
+
+## Final integrated validation record
+
+- `pnpm check` — passed.
+- `pnpm build` — passed; Vite frontend and bundled Express server generated.
+- `pnpm test` — passed; 2 files / 6 tests.
+- `node --test tests/whatsapp-cloud-api.test.mjs` — passed; 2 tests.
+- `node tests/whatsapp-demo.test.cjs` — passed; rendered flow and guard assertions.
+- Managed preview HTTP checks — passed for `/api/health`, `/manus-routes.json`, and `/whatsapp-demo.html`.

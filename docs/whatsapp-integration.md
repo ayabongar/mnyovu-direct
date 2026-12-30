@@ -1,0 +1,28 @@
+# Mnyovu Direct — WhatsApp handoff
+## Owner demonstration (implemented)
+Open `client/public/whatsapp-demo.html` in a browser directly, or visit `/whatsapp-demo.html` when the Manus client is hosted. The standalone walkthrough has no dependencies and requires no network or credentials for its simulation. The original customer's navigation now includes WhatsApp ordering.
+- Guided WhatsApp-style chat: start, select sample menu items, choose delivery/collection, sample details and payment method, review and confirm.
+- Confirm creates a single local fictional ticket tagged `channel: whatsapp`; the kitchen can accept/reject, prepare, assign one of two riders, complete collection, or track payment separately.
+- The rider view restricts sample jobs to the selected assigned rider; stage changes are reflected in the chat and tracking view. This is not production authorization.
+- On the same hosted origin, the standalone walkthrough and original Manus UI share the original `mnyovu-demo-state` localStorage key and order structure, so the same sample ticket can be read/processed in either interface. Storage is local to that browser; refreshes and tabs are not secure, cross-device persistence. For the full simulated message event history, complete the flow in the standalone walkthrough.
+- One active ticket at a time; reset demo clears the browser's sample ticket/chat. The original React prototype is preserved for further development.
+- Integration setup accepts the owner's approved business number, generates an actual `https://wa.me/<international number>?text=...` link, and opens a neutral test draft. The person must press Send in WhatsApp; the demo does not claim delivery, import messages, or forward real order data. No number has been assigned.
+## Production path (not implemented)
+**One order service**: website and WhatsApp channel adapters share server-side order validation, availability, pricing, service area, delivery fee, payment state, idempotency and a transactional order store. Add order `channel` and provider message ID fields, unique inbound-message/idempotency constraints, draft conversation state, and an outbox table. Prefer integer cents.
+**WhatsApp Business Platform**: Mnyovu owns the approved business account, number and templates; Msabungamazi configures an approved app and keeps secrets server-side. Use the official Cloud API or an approved provider. Configure HTTPS callback and verify the subscription challenge, then validate `X-Hub-Signature-256` against the raw request body with the app secret before accepting events. Deduplicate by provider message ID, durably queue work, and return promptly; process conversations through an explicit state machine with a human fallback. A confirmed conversation calls the same order creation transaction as the web checkout; don't create orders from unconfirmed chat text.
+**Outbound updates**: create an outbox entry in the same transaction as each important order status transition. Workers dispatch through the official Messages API using approved content/templates as required, record provider IDs and delivery status, retry transient errors with backoff, and surface failures to staff. Follow Meta's conversation window, opt-in, template and quality rules; confirm current pricing during onboarding. A failed notification must not roll back food preparation.
+**Money**: never receive card numbers, CVV or credentials via chat. Use a hosted payment checkout with signed, verified payment webhooks. EFT stays pending until cleared; cash reconciliation is separate. No live payment is implemented.
+**Roles and privacy**: kitchen/riders must authenticate, riders see only assigned jobs, status links are scoped and unguessable, customer data is minimized and retained under agreed POPIA terms. Keep all provider credentials in server secrets.
+**Pilot**: confirm menu/prices/hours, exact service boundary and fee, approved WhatsApp number, staffing, capacity, refund/exception rules, merchant ownership, hosting, and support. Test retries, duplicate inbound events, duplicate order confirmation, order races, out-of-area addresses, out-of-stock items, rejected orders, payment failure, and two rider permissions before live orders.
+Official references:
+- https://faq.whatsapp.com/5913398998672934 (click-to-chat formats)
+- https://developers.facebook.com/documentation/business-messaging/whatsapp/overview (Business Platform)
+
+## Optional adapter foundation
+`server/whatsapp/cloud-api.mjs` includes a signature verifier, subscription challenge helper, intended-number-filtered inbound event parser, durable-sink callback boundary and an official Messages API client for text and body-parameter templates. Tests mock all HTTP; a provider message ID represents acknowledgement, not delivery. The adapter is **not mounted** in Express, so installing the demo does not expose a webhook or send messages. The integration owner must implement database-backed `acceptBatch` deduplication, conversation workflow, verified opt-in/service-window logic, template approval, outbox/retry handling and authenticated staff/rider operations before registering the live webhook. Mount the POST raw-body parser before generic JSON middleware at the callback path, reject invalid signatures, persist before returning a success response, and propagate durable sink errors as a retryable HTTP failure. Use the configured supported Graph API version at onboarding.
+Reference: https://developers.facebook.com/docs/graph-api/webhooks/getting-started
+Run dependency-free adapter and UI-flow logic tests:
+```sh
+node --test tests/whatsapp-cloud-api.test.mjs
+node tests/whatsapp-demo.test.cjs
+```

@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
+import {verifyWebhookSignature,verifyChallenge,acceptSignedWebhook,createCloudApiClient} from "../server/whatsapp/cloud-api.mjs";
+const secret="fictional-secret";
+const signed=body=>"sha256="+createHmac("sha256",secret).update(body).digest("hex");
+test("webhook signature, challenge and durable sink",async()=>{
+ const body=Buffer.from(JSON.stringify({object:"whatsapp_business_account",entry:[{changes:[{field:"messages",value:{metadata:{phone_number_id:"100"},messages:[{id:"wamid.demo",from:"27700000000",type:"text",text:{body:"menu"},timestamp:"1"}]}},{field:"messages",value:{metadata:{phone_number_id:"200"},messages:[{id:"wrong-number",from:"27700000000",type:"text",text:{body:"menu"}}]}}]}]}));
+ assert.equal(verifyWebhookSignature(body,signed(body),secret),true);
+ assert.equal(verifyWebhookSignature(Buffer.from("tampered"),signed(body),secret),false);
+ assert.equal(verifyChallenge({"hub.mode":"subscribe","hub.challenge":"challenge","hub.verify_token":"token"},"token"),"challenge");
+ assert.equal(verifyChallenge({"hub.mode":"subscribe","hub.challenge":"challenge","hub.verify_token":"bad"},"token"),null);
+ const seen=[];
+ const input={rawBody:body,signature:signed(body),appSecret:secret,phoneNumberId:"100",acceptBatch:async events=>seen.push(...events)};
+ assert.deepEqual(await acceptSignedWebhook(input),{status:200,accepted:1});
+ assert.equal(seen[0].key,"message:wamid.demo");
+ assert.deepEqual(await acceptSignedWebhook({...input,signature:"sha256="+"0".repeat(64)}),{status:403});
+ assert.equal(seen.length,1);
+ await assert.rejects(acceptSignedWebhook({...input,acceptBatch:async()=>{throw Error("DB unavailable")}}));
+});
+test("mock outbound text/template, policy and error handling",async()=>{
+ const requests=[];
+ const api=createCloudApiClient({accessToken:"fictional-token",phoneNumberId:"100",apiVersion:"v99.0",fetchImpl:async(url,request)=>{requests.push({url,request});return {ok:true,json:async()=>({messages:[{id:"wamid.test"}]})}}});
+ assert.throws(()=>api.sendText({to:"27700000000",text:"demo",customerWindowOpen:false}),/window/);
+ assert.throws(()=>api.sendTemplate({to:"27700000000",name:"demo",language:"en",optInVerified:false}),/consent/);
+ assert.deepEqual(await api.sendText({to:"27700000000",text:"demo",customerWindowOpen:true}),{providerId:"wamid.test"});
+ assert.deepEqual(await api.sendTemplate({to:"27700000000",name:"demo",language:"en",parameters:["DEMO-1"],optInVerified:true}),{providerId:"wamid.test"});
+ assert.equal(requests.length,2);assert.equal(requests[0].url,"https://graph.facebook.com/v99.0/100/messages");
+ assert.equal(JSON.parse(requests[1].request.body).template.components[0].parameters[0].text,"DEMO-1");
+});
